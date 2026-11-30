@@ -10,8 +10,8 @@ producer = KafkaProducer(
 )
 
 invalid_receipt = {
-    "check_id": 901314,
-    "created_at": "2026-11-01T12:00:00+00:00",
+    "check_id": 999003,
+    "created_at": "2026-11-29T12:00:00+00:00",
     "org_id": 1,
     "items": [
         {
@@ -22,14 +22,14 @@ invalid_receipt = {
             "item_sum": 2100.00
         }
     ],
-    "check_sum": 2100.00
+    "check_sum": 1500.00
 }
 
 future = producer.send("receipts-topic", invalid_receipt)
 metadata = future.get(timeout=10)
 
 print(
-    f"Тестовый чек отправлен: {invalid_receipt['check_id']}, "
+    f"Невалидный чек отправлен: {invalid_receipt['check_id']}, "
     f"топик: {metadata.topic}"
 )
 
