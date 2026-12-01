@@ -1,27 +1,33 @@
+
 [
     {
         "item_name": "Молоко",
         "item_price": 420.00,
-        "item_type": 1
+        "item_type": 1,
+        "product_type": "FOOD"
     },
     {
         "item_name": "Хлеб",
         "item_price": 290.00,
-        "item_type": 2
+        "item_type": 2,
+        "product_type": "FOOD"
     },
     {
         "item_name": "Сыр",
         "item_price": 650.00,
-        "item_type": 1
+        "item_type": 1,
+        "product_type": "FOOD"
     },
     {
         "item_name": "Яблоки",
         "item_price": 180.00,
-        "item_type": 3
+        "item_type": 3,
+        "product_type": "FOOD"
     },
     {
         "item_name": "Кофе",
         "item_price": 750.00,
-        "item_type": 4
+        "item_type": 4,
+        "product_type": "FOOD"
     }
 ]

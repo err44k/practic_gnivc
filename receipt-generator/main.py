@@ -1,3 +1,4 @@
+
 import json
 import random
 from pathlib import Path
@@ -23,6 +24,7 @@ producer = KafkaProducer(
     ).encode("utf-8")
 )
 
+
 def generate_receipt():
     organization = random.choice(organizations)
 
@@ -31,24 +33,35 @@ def generate_receipt():
 
     receipt_items = []
 
-    for product in selected_products:
+    for item_id, product in enumerate(selected_products, start=1):
         quantity = random.randint(1, 5)
         item_sum = round(product["item_price"] * quantity, 2)
 
         receipt_items.append({
+            "item_id": item_id,
             "item_name": product["item_name"],
             "item_price": product["item_price"],
             "item_type": product["item_type"],
+            "product_type": product["product_type"],
             "item_quantity": quantity,
             "item_sum": item_sum
         })
 
-    check_sum = round(sum(item["item_sum"] for item in receipt_items), 2)
+    check_sum = round(
+        sum(item["item_sum"] for item in receipt_items), 2
+    )
 
     receipt = {
         "check_id": random.randint(100000, 999999),
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "user_id": 1,
         "org_id": organization["org_id"],
+        "org_name": organization["org_name"],
+        "legal_form": organization["legal_form"],
+        "invoice_id": random.randint(10000, 99999),
+        "invoice_type": random.randint(1, 2),
+        "invoice_sum": check_sum,
+        "payment_type": random.choice(["CARD", "CASH"]),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "items": receipt_items,
         "check_sum": check_sum
     }
@@ -58,13 +71,13 @@ def generate_receipt():
 
 receipt = generate_receipt()
 
-future = producer.send("receipts-topic", receipt)
+try:
+    future = producer.send("receipts-topic", receipt)
+    metadata = future.get(timeout=10)
 
-metadata = future.get(timeout=10)
-
-print(
-    f"Чек {receipt['check_id']} отправлен в Kafka. "
-    f"Топик: {metadata.topic}, партиция: {metadata.partition}"
-)
-
-producer.close()
+    print(
+        f"Чек {receipt['check_id']} отправлен в Kafka. "
+        f"Топик: {metadata.topic}, партиция: {metadata.partition}"
+    )
+finally:
+    producer.close()

@@ -46,6 +46,7 @@ def save_processing_result(check_id, is_valid, message):
                 (check_id, is_valid, message)
             )
 
+
 def save_receipt(receipt, validation_message):
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -56,15 +57,25 @@ def save_receipt(receipt, validation_message):
                     check_id,
                     created_at,
                     check_sum,
-                    org_id
+                    user_id,
+                    org_id,
+                    invoice_id,
+                    payment_type,
+                    invoice_type,
+                    invoice_sum
                 )
-                VALUES (%s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     receipt["check_id"],
                     receipt["created_at"],
                     receipt["check_sum"],
-                    receipt["org_id"]
+                    receipt["user_id"],
+                    receipt["org_id"],
+                    receipt["invoice_id"],
+                    receipt["payment_type"],
+                    receipt["invoice_type"],
+                    receipt["invoice_sum"]
                 )
             )
 
@@ -77,9 +88,10 @@ def save_receipt(receipt, validation_message):
                         item_type,
                         item_quantity,
                         item_sum,
-                        check_id
+                        check_id,
+                        product_type
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         item["item_name"],
@@ -87,7 +99,8 @@ def save_receipt(receipt, validation_message):
                         item["item_type"],
                         item["item_quantity"],
                         item["item_sum"],
-                        receipt["check_id"]
+                        receipt["check_id"],
+                        item["product_type"]
                     )
                 )
 
@@ -115,5 +128,27 @@ def save_receipt(receipt, validation_message):
                 (
                     receipt["check_id"],
                     Jsonb(receipt)
+                )
+            )
+            cursor.execute(
+                """
+                INSERT INTO invoices (
+                    invoice_id,
+                    invoice_type,
+                    invoice_sum,
+                    user_id,
+                    org_id,
+                    created_at
+                )
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (invoice_id) DO NOTHING
+                """,
+                (
+                    receipt["invoice_id"],
+                    receipt["invoice_type"],
+                    receipt["invoice_sum"],
+                    receipt["user_id"],
+                    receipt["org_id"],
+                    receipt["created_at"]
                 )
             )

@@ -1,0 +1,7 @@
+ALTER TABLE checks
+    ADD COLUMN IF NOT EXISTS payment_type VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS invoice_type INTEGER,
+    ADD COLUMN IF NOT EXISTS invoice_sum NUMERIC(10, 2);
+
+ALTER TABLE items
+    ADD COLUMN IF NOT EXISTS product_type VARCHAR(50);
